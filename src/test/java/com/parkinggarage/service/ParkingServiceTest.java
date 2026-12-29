@@ -10,6 +10,7 @@ import com.parkinggarage.entity.ParkingSessionEntity;
 import com.parkinggarage.entity.ParkingSpotEntity;
 import com.parkinggarage.enums.GarageStatus;
 import com.parkinggarage.enums.ParkingSpotStatus;
+import com.parkinggarage.exception.BadRequestException;
 import com.parkinggarage.exception.ConflictException;
 import com.parkinggarage.exception.ResourceNotFoundException;
 import com.parkinggarage.repository.CarRepository;
@@ -109,6 +110,16 @@ class ParkingServiceTest {
     }
 
     @Test
+    void throwsNotFoundWhenCheckingInToUnknownGarage() {
+        when(garageRepository.findById(404L)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class,
+                () -> parkingService.checkIn(new CheckInRequest(404L, "ABC123")));
+
+        assertEquals("Garage 404 was not found", exception.getMessage());
+    }
+
+    @Test
     void rejectsDuplicateActiveSessionAndFullGarage() {
         when(garageRepository.findById(7L)).thenReturn(Optional.of(garage));
         when(carRepository.findByLicensePlate("ABC123")).thenReturn(Optional.of(car));
@@ -139,6 +150,32 @@ class ParkingServiceTest {
 
         assertThrows(ResourceNotFoundException.class,
                 () -> parkingService.checkOut(new CheckOutRequest(7L, "ABC123")));
+    }
+
+    @Test
+    void rejectsHistoryWithInvalidTimeRange() {
+        Instant fromTime = Instant.parse("2026-02-01T00:00:00Z");
+        Instant toTime = Instant.parse("2026-01-01T00:00:00Z");
+
+        BadRequestException exception = assertThrows(BadRequestException.class,
+                () -> parkingService.getHistory(null, null, fromTime, toTime, 20));
+
+        assertEquals("fromTime must be earlier than or equal to toTime", exception.getMessage());
+    }
+
+    @Test
+    void throwsNotFoundForHistoryAndSessionQueriesOnUnknownGarage() {
+        when(garageRepository.existsById(404L)).thenReturn(false);
+
+        assertEquals("Garage 404 was not found",
+                assertThrows(ResourceNotFoundException.class,
+                        () -> parkingService.getHistory(404L, null, null, null, 20)).getMessage());
+        assertEquals("Garage 404 was not found",
+                assertThrows(ResourceNotFoundException.class,
+                        () -> parkingService.getActiveSessions(404L)).getMessage());
+        assertEquals("Garage 404 was not found",
+                assertThrows(ResourceNotFoundException.class,
+                        () -> parkingService.getRecentSessions(404L)).getMessage());
     }
 
     @Test

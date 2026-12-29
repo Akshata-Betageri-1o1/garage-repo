@@ -42,6 +42,24 @@ spring:
     activate:
       on-profile: local
   datasource:
+    url: jdbc:h2:mem:garage;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
     url: jdbc:oracle:thin:@//localhost:1521/xe
     username: GARAGE
     password:
@@ -56,4 +74,4 @@ spring:
     database-platform: org.hibernate.community.dialect.OracleLegacyDialect
     properties:
       hibernate:
-        default_schema: GARAGE
+        default_schema: ${DB_SCHEMA:GARAGE}

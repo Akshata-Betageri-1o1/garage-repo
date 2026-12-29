@@ -11,6 +11,7 @@ import com.parkinggarage.entity.GarageEntity;
 import com.parkinggarage.entity.ParkingSpotEntity;
 import com.parkinggarage.enums.GarageStatus;
 import com.parkinggarage.exception.ConflictException;
+import com.parkinggarage.exception.ResourceNotFoundException;
 import com.parkinggarage.repository.BayRepository;
 import com.parkinggarage.repository.FloorRepository;
 import com.parkinggarage.repository.GarageRepository;
@@ -73,6 +74,58 @@ class GarageServiceTest {
 
         assertThrows(ConflictException.class, () -> garageService.createGarage(
                 new GarageCreateRequest("garage", "Garage", null, null, 1)));
+    }
+
+    @Test
+    void throwsNotFoundForMissingGarageFloorAndBay() {
+        when(garageRepository.findById(404L)).thenReturn(Optional.empty());
+        when(floorRepository.findById(404L)).thenReturn(Optional.empty());
+        when(bayRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertEquals("Garage 404 was not found",
+                assertThrows(ResourceNotFoundException.class, () -> garageService.getGarage(404L)).getMessage());
+        assertEquals("Floor 404 was not found",
+                assertThrows(ResourceNotFoundException.class,
+                        () -> garageService.addBay(404L, new BayCreateRequest("A"))).getMessage());
+        assertEquals("Bay 404 was not found",
+                assertThrows(ResourceNotFoundException.class,
+                        () -> garageService.addSpot(404L, new ParkingSpotCreateRequest("06"))).getMessage());
+    }
+
+    @Test
+    void rejectsDuplicateGarageCodeOnUpdate() {
+        GarageEntity garage = new GarageEntity("G1", "Garage", null, null);
+        when(garageRepository.findById(7L)).thenReturn(Optional.of(garage));
+        when(garageRepository.existsByCodeIgnoreCaseAndGarageIdNot("G2", 7L)).thenReturn(true);
+
+        ConflictException exception = assertThrows(ConflictException.class,
+                () -> garageService.updateGarage(
+                        7L, new GarageUpdateRequest("G2", "Updated Garage", null, null)));
+
+        assertEquals("A garage with code G2 already exists", exception.getMessage());
+    }
+
+    @Test
+    void rejectsAddingDuplicateFloorBayAndSpot() {
+        GarageEntity garage = new GarageEntity("G1", "Garage", null, null);
+        FloorEntity floor = new FloorEntity(garage, 1, "Floor 1");
+        BayEntity bay = new BayEntity(floor, "A");
+        when(garageRepository.findById(7L)).thenReturn(Optional.of(garage));
+        when(floorRepository.existsByGarage_GarageIdAndFloorNumber(7L, 2)).thenReturn(true);
+        when(floorRepository.findById(3L)).thenReturn(Optional.of(floor));
+        when(bayRepository.existsByFloor_FloorIdAndBayNameIgnoreCase(3L, "A")).thenReturn(true);
+        when(bayRepository.findById(4L)).thenReturn(Optional.of(bay));
+        when(parkingSpotRepository.existsByBay_BayIdAndSpotNumberIgnoreCase(4L, "06")).thenReturn(true);
+
+        assertEquals("Floor 2 already exists",
+                assertThrows(ConflictException.class,
+                        () -> garageService.addFloor(7L, new FloorCreateRequest(2, "Floor 2"))).getMessage());
+        assertEquals("Bay A already exists on this floor",
+                assertThrows(ConflictException.class,
+                        () -> garageService.addBay(3L, new BayCreateRequest(" A "))).getMessage());
+        assertEquals("Spot 06 already exists in this bay",
+                assertThrows(ConflictException.class,
+                        () -> garageService.addSpot(4L, new ParkingSpotCreateRequest(" 06 "))).getMessage());
     }
 
     @Test
