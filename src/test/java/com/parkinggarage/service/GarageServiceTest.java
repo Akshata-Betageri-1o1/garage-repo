@@ -1,6 +1,5 @@
 package com.parkinggarage.service;
 
-import com.parkinggarage.common.exception.ConflictException;
 import com.parkinggarage.dto.BayCreateRequest;
 import com.parkinggarage.dto.FloorCreateRequest;
 import com.parkinggarage.dto.GarageCreateRequest;
@@ -11,6 +10,7 @@ import com.parkinggarage.entity.FloorEntity;
 import com.parkinggarage.entity.GarageEntity;
 import com.parkinggarage.entity.ParkingSpotEntity;
 import com.parkinggarage.enums.GarageStatus;
+import com.parkinggarage.exception.ConflictException;
 import com.parkinggarage.repository.BayRepository;
 import com.parkinggarage.repository.FloorRepository;
 import com.parkinggarage.repository.GarageRepository;

@@ -1,8 +1,8 @@
 package com.parkinggarage.service;
 
-import com.parkinggarage.common.exception.ConflictException;
-import com.parkinggarage.common.exception.ResourceNotFoundException;
 import com.parkinggarage.enums.GarageStatus;
+import com.parkinggarage.exception.ConflictException;
+import com.parkinggarage.exception.ResourceNotFoundException;
 import com.parkinggarage.dto.BayCreateRequest;
 import com.parkinggarage.dto.BayResponse;
 import com.parkinggarage.dto.FloorCreateRequest;

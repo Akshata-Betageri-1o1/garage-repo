@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: parking-garage-backend
+    name: parking-garage-application
   jpa:
     open-in-view: false
     show-sql: false
@@ -17,6 +17,24 @@ spring:
   sql:
     init:
       mode: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  info:
+    env:
+      enabled: false
+info:
+  app:
+    name: ${spring.application.name}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  show-actuator: false
 
 ---
 spring:
@@ -26,7 +44,7 @@ spring:
   datasource:
     url: jdbc:oracle:thin:@//localhost:1521/xe
     username: GARAGE
-    password: 
+    password:
     driver-class-name: oracle.jdbc.OracleDriver
     hikari:
       pool-name: garage-pool

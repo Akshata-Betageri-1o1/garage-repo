@@ -1,6 +1,5 @@
 package com.parkinggarage.service;
 
-import com.parkinggarage.common.exception.ResourceNotFoundException;
 import com.parkinggarage.dto.DashboardBayResponse;
 import com.parkinggarage.dto.DashboardFloorResponse;
 import com.parkinggarage.dto.DashboardResponse;
@@ -9,6 +8,8 @@ import com.parkinggarage.dto.SpotLocationResponse;
 import com.parkinggarage.repository.GarageRepository;
 import com.parkinggarage.repository.ParkingSpotRepository;
 import com.parkinggarage.enums.ParkingSpotStatus;
+import com.parkinggarage.exception.ResourceNotFoundException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

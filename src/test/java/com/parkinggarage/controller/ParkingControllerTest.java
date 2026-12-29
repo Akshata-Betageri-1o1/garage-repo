@@ -1,10 +1,10 @@
 package com.parkinggarage.controller;
 
-import com.parkinggarage.common.exception.BadRequestException;
 import com.parkinggarage.dto.CheckInRequest;
 import com.parkinggarage.dto.CheckOutRequest;
 import com.parkinggarage.dto.HistoryItemResponse;
 import com.parkinggarage.dto.ParkingSessionResponse;
+import com.parkinggarage.exception.BadRequestException;
 import com.parkinggarage.service.ParkingService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

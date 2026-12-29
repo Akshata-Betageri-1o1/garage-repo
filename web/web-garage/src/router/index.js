@@ -9,7 +9,13 @@ import AdminView from '../views/AdminView.vue'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', name: 'dashboard', component: DashboardView },
+    { path: '/', redirect: '/parklane/' },
+    {
+      path: '/parklane/',
+      name: 'dashboard',
+      component: DashboardView,
+      alias: '/parklane/dashboard',
+    },
     { path: '/spots', name: 'spots', component: ParkingSpotsView },
     { path: '/check-in', name: 'check-in', component: CheckInView },
     { path: '/check-out', name: 'check-out', component: CheckOutView },

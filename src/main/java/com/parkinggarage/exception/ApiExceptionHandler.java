@@ -1,4 +1,4 @@
-package com.parkinggarage.common.exception;
+package com.parkinggarage.exception;
 
 import com.parkinggarage.dto.ApiErrorResponse;
 import org.springframework.dao.DataIntegrityViolationException;

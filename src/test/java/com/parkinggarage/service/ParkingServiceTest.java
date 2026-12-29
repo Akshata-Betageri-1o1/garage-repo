@@ -1,7 +1,5 @@
 package com.parkinggarage.service;
 
-import com.parkinggarage.common.exception.ConflictException;
-import com.parkinggarage.common.exception.ResourceNotFoundException;
 import com.parkinggarage.dto.CheckInRequest;
 import com.parkinggarage.dto.CheckOutRequest;
 import com.parkinggarage.entity.BayEntity;
@@ -12,6 +10,8 @@ import com.parkinggarage.entity.ParkingSessionEntity;
 import com.parkinggarage.entity.ParkingSpotEntity;
 import com.parkinggarage.enums.GarageStatus;
 import com.parkinggarage.enums.ParkingSpotStatus;
+import com.parkinggarage.exception.ConflictException;
+import com.parkinggarage.exception.ResourceNotFoundException;
 import com.parkinggarage.repository.CarRepository;
 import com.parkinggarage.repository.GarageRepository;
 import com.parkinggarage.repository.ParkingSessionRepository;

@@ -1,10 +1,10 @@
 package com.parkinggarage.service;
 
-import com.parkinggarage.common.exception.ConflictException;
-import com.parkinggarage.common.exception.BadRequestException;
-import com.parkinggarage.common.exception.ResourceNotFoundException;
 import com.parkinggarage.enums.GarageStatus;
 import com.parkinggarage.enums.ParkingSpotStatus;
+import com.parkinggarage.exception.BadRequestException;
+import com.parkinggarage.exception.ConflictException;
+import com.parkinggarage.exception.ResourceNotFoundException;
 import com.parkinggarage.entity.GarageEntity;
 import com.parkinggarage.entity.ParkingSpotEntity;
 import com.parkinggarage.repository.GarageRepository;
@@ -17,6 +17,8 @@ import com.parkinggarage.entity.ParkingSessionEntity;
 import com.parkinggarage.repository.ParkingSessionRepository;
 import com.parkinggarage.entity.CarEntity;
 import com.parkinggarage.repository.CarRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +30,8 @@ import java.util.Locale;
 
 @Service
 public class ParkingService {
+    private static final Logger logger = LoggerFactory.getLogger(ParkingService.class);
+
     private final GarageRepository garageRepository;
     private final CarRepository carRepository;
     private final ParkingSpotRepository parkingSpotRepository;
@@ -67,7 +71,10 @@ public class ParkingService {
         ParkingSpotEntity spot = available.get(0);
         spot.setStatus(ParkingSpotStatus.OCCUPIED);
         ParkingSessionEntity session = parkingSessionRepository.save(new ParkingSessionEntity(car, spot));
-        return toResponse(session);
+        ParkingSessionResponse response = toResponse(session);
+        logger.info("Parking check-in completed: sessionId={}, garageId={}, spotNumber={}",
+                response.sessionId(), response.garageId(), response.spotNumber());
+        return response;
     }
 
     @Transactional
@@ -78,7 +85,10 @@ public class ParkingService {
 
         session.setCheckOutTime(Instant.now());
         session.getSpot().setStatus(ParkingSpotStatus.AVAILABLE);
-        return toResponse(session);
+        ParkingSessionResponse response = toResponse(session);
+        logger.info("Parking check-out completed: sessionId={}, garageId={}, spotNumber={}",
+                response.sessionId(), response.garageId(), response.spotNumber());
+        return response;
     }
 
     @Transactional(readOnly = true)

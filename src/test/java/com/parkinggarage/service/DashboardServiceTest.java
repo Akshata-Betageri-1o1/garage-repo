@@ -1,12 +1,12 @@
 package com.parkinggarage.service;
 
-import com.parkinggarage.common.exception.ResourceNotFoundException;
 import com.parkinggarage.dto.ParkingSessionResponse;
 import com.parkinggarage.entity.BayEntity;
 import com.parkinggarage.entity.FloorEntity;
 import com.parkinggarage.entity.GarageEntity;
 import com.parkinggarage.entity.ParkingSpotEntity;
 import com.parkinggarage.enums.ParkingSpotStatus;
+import com.parkinggarage.exception.ResourceNotFoundException;
 import com.parkinggarage.repository.GarageRepository;
 import com.parkinggarage.repository.ParkingSpotRepository;
 import org.junit.jupiter.api.Test;

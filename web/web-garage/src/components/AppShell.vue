@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const navigation = [
-  { name: 'dashboard', label: 'Dashboard', path: '/' },
+  { name: 'dashboard', label: 'Dashboard', path: '/parklane/' },
   { name: 'spots', label: 'Parking Spots', path: '/spots' },
   { name: 'check-in', label: 'Check-In', path: '/check-in' },
   { name: 'check-out', label: 'Check-Out', path: '/check-out' },
@@ -17,7 +17,7 @@ const pageTitle = computed(() => navigation.find((item) => item.name === route.n
 <template>
   <div class="app-frame">
     <header class="topbar">
-      <RouterLink class="brand" to="/" aria-label="Parklane dashboard">
+      <RouterLink class="brand" to="/parklane/" aria-label="Parklane dashboard">
         <span class="brand-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <path d="M4 13.5 5.3 8a2 2 0 0 1 1.9-1.5h9.6A2 2 0 0 1 18.7 8l1.3 5.5v4H4v-4Z" />
