@@ -48,6 +48,10 @@ Run `database/oracle/01_schema.sql` once to create the Oracle schema. The option
 `database/oracle/02_sample_data.sql` script creates a one-floor sample garage with
 two bays and five spots per bay. Use the `test` Spring profile for H2-backed tests.
 
+The GitHub Actions workflow builds the UI and backend on pushes and pull requests
+that change their source, database scripts, or Maven configuration. It uploads the
+UI production files and the Maven-built backend JAR as separate artifacts.
+
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET`, `POST` | `/api/v1/garages` | List or create garages |
