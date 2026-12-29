@@ -4,6 +4,11 @@
 # Log file
 *.log
 
+#folders
+/web/web-garage/node_modules/
+/bin/
+/web/web-garage/dist/
+
 # BlueJ files
 *.ctxt
 
