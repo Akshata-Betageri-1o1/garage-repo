@@ -134,6 +134,6 @@ onMounted(loadGarages)
         <div v-else-if="!errorMessage" class="empty-state">No garages configured yet. Add one to get started.</div>
       </section>
     </div>
-    <p class="admin-note">New garage layouts are saved in this browser in demo mode. Backend persistence can be connected through the garage API endpoints.</p>
+    <p class="admin-note">Every garage is provisioned with the selected floor count, two bays per floor, and five spots per bay.</p>
   </section>
 </template>

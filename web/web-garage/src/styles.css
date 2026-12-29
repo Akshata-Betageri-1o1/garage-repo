@@ -36,8 +36,6 @@ a { color: inherit; }
 .nav-link:hover, .nav-link.is-active { color: #fff; background: rgba(255,255,255,.075); }
 .nav-link.is-active::after { position: absolute; right: 12px; bottom: 0; left: 12px; height: 3px; border-radius: 3px 3px 0 0; background: #3a91ff; content: ''; }
 .topbar-meta { display: flex; align-items: center; gap: 19px; margin-left: auto; }
-.mode-pill { display: flex; align-items: center; gap: 7px; color: #d3deec; font-size: 11px; white-space: nowrap; }
-.mode-pill > span { width: 8px; height: 8px; border-radius: 50%; background: #21c581; box-shadow: 0 0 0 3px rgba(33,197,129,.12); }
 .profile-avatar { width: 31px; height: 31px; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.35); border-radius: 50%; background: #fff; color: #344969; font-size: 10px; font-weight: 700; }
 .main-content { width: min(1430px, calc(100% - 56px)); flex: 1; margin: 0 auto; padding: 37px 0 48px; }
 .mobile-page-label { display: none; }
@@ -269,7 +267,6 @@ h1, h2, p { margin-top: 0; }
   .brand { height: 38px; }
   .brand-caption, .brand-divider { display: inline-block; }
   .topbar-meta { margin-left: auto; }
-  .mode-pill { font-size: 0; }
   .main-nav { width: calc(100% + 34px); height: 43px; overflow-x: auto; order: 3; margin: 0 -17px; padding: 0 8px; }
   .nav-link { flex: 0 0 auto; padding: 0 12px; }
   .main-content { width: calc(100% - 32px); padding: 25px 0 36px; }

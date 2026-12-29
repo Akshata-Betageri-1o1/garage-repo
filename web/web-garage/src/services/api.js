@@ -1,12 +1,27 @@
 import axios from 'axios'
-import { demoGarage } from './demoGarage'
-import { apiBaseUrl, useDemoData } from './config'
+import { apiBaseUrl } from './config'
 
 const http = axios.create({
   baseURL: apiBaseUrl,
   headers: { 'Content-Type': 'application/json' },
   timeout: 10000,
 })
+
+function normalizeSession(session) {
+  return {
+    ...session,
+    spot: {
+      floorNumber: session.floorNumber,
+      bayName: session.bayName,
+      spotNumber: session.spotNumber,
+    },
+  }
+}
+
+function garageCodeFromName(name) {
+  const code = name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30)
+  return code || 'GARAGE'
+}
 
 http.interceptors.response.use(
   (response) => response,
@@ -16,43 +31,30 @@ http.interceptors.response.use(
   },
 )
 
-async function requestDemo(method, ...args) {
-  if (!useDemoData) return null
-  return demoGarage[method](...args)
-}
-
 export const garageApi = {
   async getGarages() {
-    if (useDemoData) return requestDemo('getGarages')
     return (await http.get('/garages')).data
   },
   async createGarage(name, floorCount) {
-    if (useDemoData) return requestDemo('createGarage', name, floorCount)
-    return (await http.post('/garages', { name, floorCount })).data
+    return (await http.post('/garages', { code: garageCodeFromName(name), name, floorCount })).data
   },
   async getDashboard(garageId) {
-    if (useDemoData) return requestDemo('getDashboard', garageId)
     return (await http.get('/dashboard/summary', { params: { garageId } })).data
   },
   async getSpots(garageId) {
-    if (useDemoData) return requestDemo('getSpots', garageId)
     return (await http.get('/spots', { params: { garageId } })).data
   },
   async getActiveSessions(garageId) {
-    if (useDemoData) return requestDemo('getActiveSessions', garageId)
-    return (await http.get('/parking/active', { params: { garageId } })).data
+    return (await http.get('/parking/active', { params: { garageId } })).data.map(normalizeSession)
   },
   async getHistory(garageId) {
-    if (useDemoData) return requestDemo('getHistory', garageId)
-    return (await http.get('/parking/history', { params: { garageId } })).data
+    return (await http.get('/parking/history', { params: { garageId } })).data.map(normalizeSession)
   },
   async checkIn(licensePlate, garageId) {
-    if (useDemoData) return requestDemo('checkIn', licensePlate, garageId)
-    return (await http.post('/parking/check-in', { licensePlate, garageId })).data
+    return normalizeSession((await http.post('/parking/check-in', { licensePlate, garageId })).data)
   },
   async checkOut(licensePlate, garageId) {
-    if (useDemoData) return requestDemo('checkOut', licensePlate, garageId)
-    return (await http.post('/parking/check-out', { licensePlate, garageId })).data
+    return normalizeSession((await http.post('/parking/check-out', { licensePlate, garageId })).data)
   },
 }
 

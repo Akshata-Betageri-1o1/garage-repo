@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useDemoData } from '../services/config'
 
 const route = useRoute()
 const navigation = [
@@ -13,7 +12,6 @@ const navigation = [
   { name: 'admin', label: 'Admin', path: '/admin' },
 ]
 const pageTitle = computed(() => navigation.find((item) => item.name === route.name)?.label || 'Dashboard')
-const demoMode = useDemoData
 </script>
 
 <template>
@@ -44,8 +42,6 @@ const demoMode = useDemoData
       </nav>
 
       <div class="topbar-meta">
-        <span v-if="demoMode" class="mode-pill"><span></span> Demo mode</span>
-        <span v-else class="mode-pill"><span></span> Connected</span>
         <div class="profile-avatar" aria-label="Operator profile">OP</div>
       </div>
     </header>
@@ -56,7 +52,6 @@ const demoMode = useDemoData
     </main>
     <footer class="app-footer">
       <span>Parklane Garage Manager</span>
-      <span>{{ demoMode ? 'Sample data stored in this browser' : 'Live garage data' }}</span>
     </footer>
   </div>
 </template>

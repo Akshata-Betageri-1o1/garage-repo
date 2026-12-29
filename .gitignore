@@ -8,6 +8,7 @@
 /web/web-garage/node_modules/
 /bin/
 /web/web-garage/dist/
+/target/
 
 # BlueJ files
 *.ctxt

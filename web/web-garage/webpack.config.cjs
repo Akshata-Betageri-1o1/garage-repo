@@ -33,8 +33,7 @@ module.exports = (env, argv) => ({
     new HtmlWebpackPlugin({ template: './webpack-template.html' }),
     new VueLoaderPlugin(),
     new DefinePlugin({
-      __API_BASE_URL__: JSON.stringify(process.env.API_BASE_URL || '/api/v1'),
-      __USE_DEMO_DATA__: JSON.stringify(process.env.USE_DEMO_DATA || 'true'),
+      __API_BASE_URL__: JSON.stringify('/api/v1'),
       __VUE_OPTIONS_API__: true,
       __VUE_PROD_DEVTOOLS__: false,
     }),
@@ -45,7 +44,7 @@ module.exports = (env, argv) => ({
     proxy: [
       {
         context: ['/api'],
-        target: process.env.API_PROXY_TARGET || 'http://localhost:8080',
+        target: 'http://localhost:8081',
         changeOrigin: true,
       },
     ],
