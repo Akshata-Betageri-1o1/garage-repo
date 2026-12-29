@@ -4,6 +4,8 @@ import { garageApi, getErrorMessage } from '../services/api'
 
 const garages = ref([])
 const garageName = ref('')
+const garageAddress = ref('')
+const garageCity = ref('')
 const floorCount = ref(1)
 const loading = ref(true)
 const submitting = ref(false)
@@ -44,9 +46,16 @@ async function submitGarage() {
   errorMessage.value = ''
   successMessage.value = ''
   try {
-    const garage = await garageApi.createGarage(name, floors)
+    const garage = await garageApi.createGarage(
+      name,
+      floors,
+      garageAddress.value.trim(),
+      garageCity.value.trim(),
+    )
     garages.value = [...garages.value, garage]
     garageName.value = ''
+    garageAddress.value = ''
+    garageCity.value = ''
     floorCount.value = 1
     successMessage.value = `${garage.name} was added with ${garage.floors.length} ${garage.floors.length === 1 ? 'floor' : 'floors'} and ${garage.floors.length * 10} parking spots.`
   } catch (error) {
@@ -79,6 +88,12 @@ onMounted(loadGarages)
         <form @submit.prevent="submitGarage">
           <label class="field-label" for="garage-name">Garage name <span class="required">*</span></label>
           <input id="garage-name" v-model="garageName" class="text-input admin-input" maxlength="100" placeholder="e.g. Downtown Garage" autocomplete="organization" required />
+
+          <label class="field-label floor-count-label" for="garage-address">Address</label>
+          <input id="garage-address" v-model="garageAddress" class="text-input admin-input" maxlength="500" placeholder="Street address" autocomplete="street-address" />
+
+          <label class="field-label floor-count-label" for="garage-city">City</label>
+          <input id="garage-city" v-model="garageCity" class="text-input admin-input" maxlength="100" placeholder="City" autocomplete="address-level2" />
 
           <label class="field-label floor-count-label" for="floor-count">Number of floors <span class="required">*</span></label>
           <input id="floor-count" v-model.number="floorCount" class="text-input admin-input floor-count-input" type="number" min="1" max="50" step="1" required />

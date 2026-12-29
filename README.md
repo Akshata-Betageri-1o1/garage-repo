@@ -23,8 +23,9 @@ proxy `/api` requests to `http://localhost:8081`.
 
 ## Backend
 
-The backend targets Java 17 and Spring Boot 4.1.4. It uses Oracle in production and
-H2 for tests. The application validates against a manually provisioned schema;
+The backend targets Java 17 and Spring Boot 4.1.4 and uses Oracle. Automated tests
+use JUnit 5 and Mockito without connecting to a database. The application validates
+against a manually provisioned schema;
 it does not run schema migrations or create production tables at startup.
 
 The local profile uses Oracle XE at `jdbc:oracle:thin:@//localhost:1521/xe`,
@@ -46,7 +47,7 @@ Configure these environment variables before starting the backend:
 
 Run `database/oracle/01_schema.sql` once to create the Oracle schema. The optional
 `database/oracle/02_sample_data.sql` script creates a one-floor sample garage with
-two bays and five spots per bay. Use the `test` Spring profile for H2-backed tests.
+two bays and five spots per bay.
 
 The GitHub Actions workflow builds the UI and backend on pushes and pull requests
 that change their source, database scripts, or Maven configuration. It uploads the
@@ -71,7 +72,8 @@ Garage creation accepts `{ "code": "...", "name": "...", "floorCount": 1 }`;
 the frontend derives the code from the garage name. Every created floor contains
 bays A and B, with five available spots in each bay. Check-in accepts
 `{ "garageId": 1, "licensePlate": "AB123" }` and assigns the next available spot
-within that garage.
+within that garage. Controller, service, and repository tests are isolated in
+separate JUnit 5 test classes and use Mockito mocks.
 
 The selected garage is shared across dashboard, spots, check-in, check-out, and
 history views. Garage-scoped reads accept a `garageId` query parameter; check-in

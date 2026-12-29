@@ -15,6 +15,11 @@ const occupancy = computed(() => summary.value?.occupancyRate || 0)
 async function loadDashboard() {
   loading.value = true
   errorMessage.value = ''
+  if (!selectedGarageId.value) {
+    summary.value = null
+    loading.value = false
+    return
+  }
   try {
     summary.value = await garageApi.getDashboard(selectedGarageId.value)
   } catch (error) {
@@ -62,6 +67,9 @@ onMounted(initialize)
     </div>
 
     <p v-if="errorMessage" class="alert alert-error" role="alert">{{ errorMessage }}</p>
+    <div v-if="!loading && !garages.length && !errorMessage" class="empty-state">
+      No garage configured. <RouterLink to="/admin">Add a garage</RouterLink> to get started.
+    </div>
     <div v-if="loading && !summary" class="loading-panel" role="status">Loading garage overview…</div>
     <template v-else-if="summary">
       <div class="summary-grid">
@@ -132,6 +140,6 @@ onMounted(initialize)
         </section>
       </div>
     </template>
-    <div v-else-if="!errorMessage" class="empty-state">No dashboard data is available.</div>
+    <div v-else-if="!errorMessage && garages.length" class="empty-state">No dashboard data is available.</div>
   </section>
 </template>

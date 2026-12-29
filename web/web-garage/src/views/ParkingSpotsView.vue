@@ -26,6 +26,11 @@ const availableCount = computed(() => visibleSpots.value.filter((spot) => spot.s
 async function loadSpots() {
   loading.value = true
   errorMessage.value = ''
+  if (!selectedGarageId.value) {
+    spots.value = []
+    loading.value = false
+    return
+  }
   try {
     spots.value = await garageApi.getSpots(selectedGarageId.value)
     if (floors.value.length && !floors.value.includes(Number(floorSelection.value))) {
@@ -70,7 +75,10 @@ onMounted(initialize)
     </div>
     <p v-if="errorMessage" class="alert alert-error" role="alert">{{ errorMessage }}</p>
 
-    <section class="panel inventory-panel">
+    <section v-if="!loading && !garages.length && !errorMessage" class="panel empty-state">
+      No garage configured. <RouterLink to="/admin">Add a garage</RouterLink> to get started.
+    </section>
+    <section v-else class="panel inventory-panel">
       <div class="inventory-toolbar">
         <div class="filter-group">
           <label>Floor
@@ -104,7 +112,7 @@ onMounted(initialize)
           <span class="car-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="m4 14 1.2-5A2 2 0 0 1 7.1 7.5h9.8A2 2 0 0 1 18.8 9l1.2 5v4h-3v-1.5H7V18H4v-4Z" /><path d="M5 13h14M7.5 17h.01M16.5 17h.01M7 7.5l1-2h8l1 2" /></svg>
           </span>
-          <strong class="spot-number">{{ spot.spotNumber }}</strong>
+          <strong class="spot-number">{{ spot.bayName }}{{ spot.spotNumber }}</strong>
           <span class="spot-state">{{ spot.status === 'AVAILABLE' ? 'Available' : 'Occupied' }}</span>
           <span v-if="spot.licensePlate" class="spot-plate">{{ spot.licensePlate }}</span>
         </article>

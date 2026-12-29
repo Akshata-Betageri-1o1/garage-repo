@@ -55,7 +55,10 @@ onMounted(initialize)
       <div><p class="eyebrow">PARKING OPERATIONS</p><h1>Check in</h1><p class="subheading">Register an arriving vehicle and assign it an available spot.</p></div>
       <GarageSelector v-model="selectedGarageId" :garages="garages" />
     </div>
-    <div class="workflow-grid">
+    <div v-if="garageReady && !garages.length" class="panel empty-state">
+      No garage configured. <RouterLink to="/admin">Add a garage</RouterLink> to get started.
+    </div>
+    <div v-else class="workflow-grid">
       <section class="panel form-panel">
         <div class="panel-heading"><div><h2>Vehicle information</h2><p>Enter the registration shown on the vehicle.</p></div><span class="step-badge">01</span></div>
         <form @submit.prevent="submitCheckIn">

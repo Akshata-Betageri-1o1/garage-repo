@@ -35,8 +35,14 @@ export const garageApi = {
   async getGarages() {
     return (await http.get('/garages')).data
   },
-  async createGarage(name, floorCount) {
-    return (await http.post('/garages', { code: garageCodeFromName(name), name, floorCount })).data
+  async createGarage(name, floorCount, address, city) {
+    return (await http.post('/garages', {
+      code: garageCodeFromName(name),
+      name,
+      floorCount,
+      address,
+      city,
+    })).data
   },
   async getDashboard(garageId) {
     return (await http.get('/dashboard/summary', { params: { garageId } })).data

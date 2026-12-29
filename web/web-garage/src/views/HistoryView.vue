@@ -23,6 +23,11 @@ const filteredEntries = computed(() => entries.value.filter((entry) => {
 async function loadHistory() {
   loading.value = true
   errorMessage.value = ''
+  if (!selectedGarageId.value) {
+    entries.value = []
+    loading.value = false
+    return
+  }
   try {
     entries.value = await garageApi.getHistory(selectedGarageId.value)
   } catch (error) {
@@ -77,7 +82,10 @@ onMounted(initialize)
       </div>
     </div>
     <p v-if="errorMessage" class="alert alert-error" role="alert">{{ errorMessage }}</p>
-    <section class="panel history-panel">
+    <section v-if="!loading && !garages.length && !errorMessage" class="panel empty-state">
+      No garage configured. <RouterLink to="/admin">Add a garage</RouterLink> to get started.
+    </section>
+    <section v-else class="panel history-panel">
       <form class="history-filters" @submit.prevent="searchHistory">
         <label class="search-field"><span aria-hidden="true">⌕</span><input v-model="query" type="search" placeholder="Search by vehicle number…" aria-label="Search by vehicle number" /></label>
         <label class="date-field"><span>From</span><input v-model="fromDate" type="date" aria-label="From date" /></label>
