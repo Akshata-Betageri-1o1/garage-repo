@@ -27,6 +27,11 @@ proxy `/api` requests to `http://localhost:8081`.
 The backend targets Java 17 and Spring Boot 4.1.4. The default `local` profile uses
 an in-memory H2 database and recreates its schema on startup.
 
+```powershell
+mvn clean install
+mvn spring-boot:run
+```
+
 With the default `local` profile, open the H2 console at
 `http://localhost:8081/h2-console` and connect using JDBC URL `jdbc:h2:mem:garage`,
 username `sa`, and a blank password.
@@ -39,4 +44,4 @@ the `dev` profile.
 
 The GitHub Actions workflow builds the UI and backend on pushes and pull requests. It uploads the UI production files and the Maven-built backend JAR as separate artifacts.
 
-Refer technical documentation for more details.
+Refer Design notes in latest release.
