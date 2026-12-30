@@ -1,3 +1,4 @@
+
 name: Build UI and Backend
 
 on:
@@ -30,65 +31,43 @@ permissions:
   packages: write
 
 jobs:
-
-  # --------------------------------------------------
-  # 1. Build Vue frontend
-  # --------------------------------------------------
-  build-ui:
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: web/web-garage
+  build-and-publish:
+    runs-on: ubuntu-24.04
 
     steps:
+      # 1. Checkout source code
       - name: Check out repository
         uses: actions/checkout@v4
 
+      # 2. Build frontend
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 18.20.8
 
-      - name: Install dependencies
+      - name: Install frontend dependencies
+        working-directory: web/web-garage
         run: npm install
 
-      - name: Build UI
+      - name: Build frontend
+        working-directory: web/web-garage
         run: npm run build
 
-      - name: Upload production build
-        uses: actions/upload-artifact@v4
-        with:
-          name: parking-garage-ui
-          path: web/web-garage/dist
-          if-no-files-found: error
-
-  # --------------------------------------------------
-  # 2. Build Spring Boot backend
-  # --------------------------------------------------
-  build-backend:
-    runs-on: ubuntu-latest
-
-    outputs:
-      version: ${{ steps.project.outputs.version }}
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
+      # 3. Read common application version
       - name: Read project version
         id: project
         run: |
           VERSION=$(grep '^version=' project.properties | cut -d'=' -f2 | tr -d '[:space:]')
 
           if [ -z "$VERSION" ]; then
-            echo "ERROR: Project version not found in project.properties"
+            echo "Project version is missing"
             exit 1
           fi
 
           echo "Project version: $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # 4. Build backend
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -109,78 +88,49 @@ jobs:
             package -DskipTests \
             -Drevision=${{ steps.project.outputs.version }}
 
-      - name: Upload backend JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: parking-garage-backend
-          path: target/parking-garage-backend-*.jar
-          if-no-files-found: error
-
-  # --------------------------------------------------
-  # 3. Build and publish Docker images to GHCR
-  # --------------------------------------------------
-  docker-build-push:
-    runs-on: ubuntu-latest
-
-    needs:
-      - build-ui
-      - build-backend
-
-    # Publish only on pushes to main or manual runs on main
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Download frontend artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: parking-garage-ui
-          path: web/web-garage/dist
-
-      - name: Download backend artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: parking-garage-backend
-          path: target
-
+      # 5. Configure Docker
       - name: Set up Docker Buildx
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # 6. Set Docker image owner
       - name: Set image variables
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         id: image
         run: |
           OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           echo "owner=ghcr.io/$OWNER" >> "$GITHUB_OUTPUT"
 
-      # Build and push backend
+      # 7. Build and publish backend image
       - name: Build and push backend image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
           push: true
           build-args: |
-            APP_VERSION=${{ needs.build-backend.outputs.version }}
+            APP_VERSION=${{ steps.project.outputs.version }}
           tags: |
-            ${{ steps.image.outputs.owner }}/parklane-backend:${{ needs.build-backend.outputs.version }}
+            ${{ steps.image.outputs.owner }}/parklane-backend:${{ steps.project.outputs.version }}
             ${{ steps.image.outputs.owner }}/parklane-backend:latest
 
-      # Build and push frontend
+      # 8. Build and publish frontend image
       - name: Build and push frontend image
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: docker/build-push-action@v6
         with:
           context: ./web/web-garage
           file: ./web/web-garage/Dockerfile
           push: true
           tags: |
-            ${{ steps.image.outputs.owner }}/parklane-frontend:${{ needs.build-backend.outputs.version }}
+            ${{ steps.image.outputs.owner }}/parklane-frontend:${{ steps.project.outputs.version }}
             ${{ steps.image.outputs.owner }}/parklane-frontend:latest
