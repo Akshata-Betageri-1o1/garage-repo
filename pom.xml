@@ -13,12 +13,13 @@
 
     <groupId>com.parkinggarage</groupId>
     <artifactId>parking-garage-backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>${revision}</version>
     <name>Parking Garage Backend</name>
     <description>Modular monolith API for parking garage operations</description>
 
     <properties>
         <java.version>17</java.version>
+        <revision>1.0.0</revision>
     </properties>
 
     <dependencies>

@@ -1,28 +1,43 @@
+```yaml
 name: Build UI and Backend
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "web/web-garage/**"
       - "src/**"
       - "database/oracle/**"
       - "pom.xml"
+      - "project.properties"
+      - "Dockerfile"
       - ".github/workflows/ui-build.yml"
+
   pull_request:
     paths:
       - "web/web-garage/**"
       - "src/**"
       - "database/oracle/**"
       - "pom.xml"
+      - "project.properties"
+      - "Dockerfile"
       - ".github/workflows/ui-build.yml"
+
   workflow_dispatch:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
+
+  # --------------------------------------------------
+  # 1. Build Vue frontend
+  # --------------------------------------------------
   build-ui:
     runs-on: ubuntu-latest
+
     defaults:
       run:
         working-directory: web/web-garage
@@ -49,12 +64,31 @@ jobs:
           path: web/web-garage/dist
           if-no-files-found: error
 
+  # --------------------------------------------------
+  # 2. Build Spring Boot backend
+  # --------------------------------------------------
   build-backend:
     runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.project.outputs.version }}
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Read project version
+        id: project
+        run: |
+          VERSION=$(grep '^version=' project.properties | cut -d'=' -f2 | tr -d '[:space:]')
+
+          if [ -z "$VERSION" ]; then
+            echo "ERROR: Project version not found in project.properties"
+            exit 1
+          fi
+
+          echo "Project version: $VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -64,10 +98,17 @@ jobs:
           cache: maven
 
       - name: Run JUnit tests
-        run: mvn --batch-mode --no-transfer-progress -Dmaven.test.failure.ignore=false -DfailIfNoTests=true test
+        run: |
+          mvn --batch-mode --no-transfer-progress \
+            -Drevision=${{ steps.project.outputs.version }} \
+            -Dmaven.test.failure.ignore=false \
+            -DfailIfNoTests=true test
 
       - name: Build backend JAR
-        run: mvn --batch-mode --no-transfer-progress package -DskipTests
+        run: |
+          mvn --batch-mode --no-transfer-progress \
+            package -DskipTests \
+            -Drevision=${{ steps.project.outputs.version }}
 
       - name: Upload backend JAR
         uses: actions/upload-artifact@v4
@@ -75,3 +116,73 @@ jobs:
           name: parking-garage-backend
           path: target/parking-garage-backend-*.jar
           if-no-files-found: error
+
+  # --------------------------------------------------
+  # 3. Build and publish Docker images to GHCR
+  # --------------------------------------------------
+  docker-build-push:
+    runs-on: ubuntu-latest
+
+    needs:
+      - build-ui
+      - build-backend
+
+    # Publish only on pushes to main or manual runs on main
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download frontend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: parking-garage-ui
+          path: web/web-garage/dist
+
+      - name: Download backend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: parking-garage-backend
+          path: target
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set image variables
+        id: image
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "owner=ghcr.io/$OWNER" >> "$GITHUB_OUTPUT"
+
+      # Build and push backend
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          build-args: |
+            APP_VERSION=${{ needs.build-backend.outputs.version }}
+          tags: |
+            ${{ steps.image.outputs.owner }}/parklane-backend:${{ needs.build-backend.outputs.version }}
+            ${{ steps.image.outputs.owner }}/parklane-backend:latest
+
+      # Build and push frontend
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./web/web-garage
+          file: ./web/web-garage/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image.outputs.owner }}/parklane-frontend:${{ needs.build-backend.outputs.version }}
+            ${{ steps.image.outputs.owner }}/parklane-frontend:latest
+```
